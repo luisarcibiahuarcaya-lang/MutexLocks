@@ -1,0 +1,30 @@
+[Unit]
+Description=P8 - Servidor de Cache LRU y Sincronizacion Offline (Mutex/RWLocks)
+After=network.target mysql.service
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=root
+WorkingDirectory=/opt/cache_p8
+ExecStart=/opt/cache_p8/cache_server
+
+# Recuperacion autonoma ante fallos (Prueba kill -9 en sustentacion)
+Restart=always
+RestartSec=2
+
+# Aislamiento y cuotas de recursos mediante cgroups (Criterio 2)
+MemoryMax=128M
+CPUQuota=50%
+
+# Seguridad basica a nivel de unidad systemd
+ProtectSystem=full
+NoNewPrivileges=true
+
+# Registro de salida hacia journald
+StandardOutput=journal
+StandardError=journal
+SyslogIdentifier=cache_p8
+
+[Install]
+WantedBy=multi-user.target
